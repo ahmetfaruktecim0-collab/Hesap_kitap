@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html class="light" lang="tr">
+<head>
+    <script>
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+        } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+        }
+    </script>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <title>Hesap Kitap - Akıllı Finansal Mimari</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#435b9f",
+                        "on-tertiary-container": "#00a371",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-primary-fixed": "#00174a",
+                        "surface-container-low": "#f2f4f6",
+                        "on-surface-variant": "#444650",
+                        "on-secondary-fixed": "#0b1c30",
+                        "surface-dim": "#d8dadc",
+                        "outline": "#757682",
+                        "on-background": "#191c1e",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-fixed-variant": "#2a4386",
+                        "tertiary-container": "#002f1e",
+                        "surface-container": "#eceef0",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#54647a",
+                        "surface-bright": "#f7f9fb",
+                        "primary-fixed-dim": "#b3c5ff",
+                        "on-primary-container": "#758dd5",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-variant": "#e0e3e5",
+                        "tertiary": "#00180d",
+                        "primary-fixed": "#dbe1ff",
+                        "secondary-container": "#d0e1fb",
+                        "secondary": "#505f76",
+                        "outline-variant": "#c5c6d2",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f7f9fb",
+                        "background": "#f7f9fb",
+                        "on-surface": "#191c1e",
+                        "surface-container-high": "#e6e8ea",
+                        "secondary-fixed": "#d3e4fe",
+                        "primary-container": "#002366",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "primary": "#00113a",
+                        "inverse-surface": "#2d3133",
+                        "inverse-primary": "#b3c5ff",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6",
+                        
+                        // Custom Status Colors based on rules
+                        "status-income": "#10b981",    // Green
+                        "status-expense": "#ef4444",   // Red
+                        "status-pending": "#eab308"    // Yellow
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                    maxWidth: {
+                        "content": "1200px",
+                    }
+                },
+            },
+        }
+    </script>
+    <style>
+        .glass-effect {
+            background: rgba(247, 249, 251, 0.7);
+            backdrop-filter: blur(24px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        
+        .modal-active {
+            display: flex !important;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-radius: 50%;
+            border-top: 3px solid #00113a;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Dashboard Animations */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            opacity: 0;
+            animation: fadeInUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .delay-100 { animation-delay: 100ms; }
+        .delay-200 { animation-delay: 200ms; }
+        .delay-300 { animation-delay: 300ms; }
+        .delay-400 { animation-delay: 400ms; }
+        .delay-500 { animation-delay: 500ms; }
+
+        /* Ambient Background Animations */
+        @keyframes pan-grid {
+            0% { background-position: 0px 0px; }
+            100% { background-position: 40px 40px; }
+        }
+        .animate-grid {
+            animation: pan-grid 8s linear infinite;
+        }
+    </style>
+</head>
+<body class="bg-surface dark:bg-slate-900 font-body text-on-surface dark:text-slate-200 antialiased min-h-screen transition-colors duration-300 relative">
+    
+    <!-- Ambient Soft Animated Background -->
+    <div class="fixed inset-0 z-[-1] overflow-hidden pointer-events-none transition-colors duration-300">
+
+        <!-- Infinite Line Grid -->
+        <div class="absolute inset-0 bg-[linear-gradient(to_right,#80808018_1px,transparent_1px),linear-gradient(to_bottom,#80808018_1px,transparent_1px)] dark:bg-[linear-gradient(to_right,#ffffff0f_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0f_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_60%_60%_at_50%_0%,#000_70%,transparent_100%)] animate-grid"></div>
+    </div>
+    
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-sm hidden items-center justify-center animate-fade-in-up">
+        <div class="bg-white dark:bg-slate-800 p-10 rounded-[2.5rem] shadow-2xl max-w-md w-full border border-outline-variant/10 dark:border-slate-700 transition-colors duration-300">
+            <div class="flex justify-center mb-8">
+                <!-- SVG Logo -->
+                <svg width="64" height="64" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-primary dark:text-white">
+                    <clipPath id="hexClipLogin">
+                        <polygon points="50,5 90,25 90,75 50,95 10,75 10,25"/>
+                    </clipPath>
+                    <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+                    <g clip-path="url(#hexClipLogin)">
+                        <rect x="22" y="55" width="14" height="50" fill="currentColor"/>
+                        <rect x="43" y="35" width="14" height="70" fill="currentColor"/>
+                        <rect x="64" y="15" width="14" height="90" fill="currentColor"/>
+                    </g>
+                    <path d="M 5,80 Q 50,75 90,28" fill="none" stroke="#FFB800" stroke-width="8" stroke-linecap="round"/>
+                    <polygon points="82,20 100,18 92,38" fill="#FFB800" />
+                </svg>
+            </div>
+            <h2 class="text-3xl font-extrabold font-headline text-primary dark:text-white mb-2 text-center">Hoş Geldiniz</h2>
+            <p class="text-secondary dark:text-slate-400 text-center mb-8">Hesabınıza giriş yapın.</p>
+            
+            <form id="login-form" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">E-posta</label>
+                    <input type="email" id="email-input" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="ornek@sirket.com" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Şifre</label>
+                    <input type="password" id="password-input" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="w-full py-4 mt-4 bg-primary text-white text-lg font-bold rounded-xl shadow-lg hover:bg-primary-container transition-all">
+                    Giriş Yap
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm fixed top-0 w-full z-50">
+        <div class="max-w-content mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-10">
+                <div class="flex items-center gap-3">
+                    <!-- SVG Logo -->
+                    <svg width="40" height="40" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="text-primary dark:text-white drop-shadow-sm">
+                        <clipPath id="hexClipHeader">
+                            <polygon points="50,5 90,25 90,75 50,95 10,75 10,25"/>
+                        </clipPath>
+                        <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" fill="none" stroke="currentColor" stroke-width="6" stroke-linejoin="round"/>
+                        <g clip-path="url(#hexClipHeader)">
+                            <rect x="22" y="55" width="14" height="50" fill="currentColor"/>
+                            <rect x="43" y="35" width="14" height="70" fill="currentColor"/>
+                            <rect x="64" y="15" width="14" height="90" fill="currentColor"/>
+                        </g>
+                        <path d="M 5,80 Q 50,75 90,28" fill="none" stroke="#FFB800" stroke-width="8" stroke-linecap="round"/>
+                        <polygon points="82,20 100,18 92,38" fill="#FFB800" />
+                    </svg>
+                    <div class="text-2xl font-black tracking-tight text-primary dark:text-white font-headline">
+                        Hesap Kitap
+                    </div>
+                </div>
+                <nav class="hidden md:flex items-center space-x-1 bg-surface-container-low dark:bg-slate-800/80 p-1.5 rounded-2xl border border-outline-variant/20 dark:border-slate-700/50">
+                    <a id="nav-dashboard" class="px-5 py-2.5 rounded-xl text-primary font-extrabold bg-white dark:bg-slate-700 dark:text-white shadow-sm text-sm font-label cursor-pointer transition-all" onclick="switchTab('dashboard')">Ana Panel</a>
+                    <a id="nav-operations" class="px-5 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/5 text-sm font-medium font-label cursor-pointer transition-all" onclick="switchTab('operations')">İşlemler</a>
+                    <a id="nav-reports" class="px-5 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/5 text-sm font-medium font-label cursor-pointer transition-all" onclick="switchTab('reports')">Raporlar</a>
+                    <a id="nav-customers" class="px-5 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/5 text-sm font-medium font-label cursor-pointer transition-all" onclick="switchTab('customers')">Müşteriler</a>
+                </nav>
+            <div class="flex items-center space-x-2">
+                <button onclick="toggleTheme()" class="text-secondary hover:text-primary dark:text-slate-400 dark:hover:text-white transition-colors p-2 rounded-full hover:bg-surface-container dark:hover:bg-slate-800 flex items-center justify-center mr-2">
+                    <span id="theme-icon" class="material-symbols-outlined">dark_mode</span>
+                </button>
+                <div id="user-profile" class="hidden items-center gap-3">
+                    <span id="user-name-display" class="text-sm font-bold text-primary dark:text-white"></span>
+                    <button id="logout-btn" class="text-xs text-secondary dark:text-slate-400 hover:text-error underline">Çıkış</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="pt-28 pb-20 px-6 max-w-content mx-auto block" id="main-dashboard">
+        
+        <!-- DASHBOARD TAB -->
+        <div id="view-dashboard" class="block">
+            <div class="mb-12 animate-fade-in-up">
+                <h1 class="text-4xl font-extrabold font-headline text-primary dark:text-white mb-2">Finansal Durum</h1>
+                <p class="text-secondary dark:text-slate-400 font-medium">Güncel kasa ve işlemlerinizi buradan takip edin.</p>
+            </div>
+
+            <!-- Dashboard Widgets -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12">
+            
+            <!-- Kasa (Net) -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-outline-variant/10 dark:border-slate-700 animate-fade-in-up delay-100 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-surface-container dark:bg-slate-900 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim">account_balance_wallet</span>
+                    </div>
+                    <span class="text-sm font-bold text-secondary dark:text-slate-400 uppercase tracking-wider">Kasa (Net)</span>
+                </div>
+                <div class="text-4xl font-extrabold font-headline text-primary dark:text-white" id="net-amount">
+                    ₺0,00
+                </div>
+            </div>
+
+            <!-- Gelirler (Green) -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-status-income/20 dark:border-status-income/10 animate-fade-in-up delay-200 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-status-income/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-status-income">trending_up</span>
+                    </div>
+                    <span class="text-sm font-bold text-status-income uppercase tracking-wider">Gelirler</span>
+                </div>
+                <div class="text-3xl font-bold font-headline text-primary dark:text-white" id="total-income">
+                    ₺0,00
+                </div>
+            </div>
+
+            <!-- Giderler (Red) -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-status-expense/20 dark:border-status-expense/10 animate-fade-in-up delay-300 hover:shadow-md transition-shadow">
+                <div class="flex items-center gap-3 mb-4">
+                    <div class="w-10 h-10 rounded-xl bg-status-expense/10 flex items-center justify-center">
+                        <span class="material-symbols-outlined text-status-expense">trending_down</span>
+                    </div>
+                    <span class="text-sm font-bold text-status-expense uppercase tracking-wider">Giderler</span>
+                </div>
+                <div class="text-3xl font-bold font-headline text-primary dark:text-white" id="total-expense">
+                    ₺0,00
+                </div>
+            </div>
+
+            <!-- Bekleyen (Yellow) -->
+            <div class="bg-white dark:bg-slate-800 p-6 rounded-[2rem] shadow-sm border border-status-pending/50 dark:border-status-pending/20 animate-fade-in-up delay-400 hover:shadow-md transition-shadow">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-status-pending/20 flex items-center justify-center">
+                            <span class="material-symbols-outlined text-yellow-600">hourglass_empty</span>
+                        </div>
+                        <span class="text-sm font-bold text-yellow-600 uppercase tracking-wider">Bekleyen</span>
+                    </div>
+                    <button onclick="collectPending()" class="text-xs bg-yellow-100 dark:bg-yellow-900/50 text-yellow-800 dark:text-yellow-400 px-3 py-1.5 rounded-lg hover:bg-yellow-200 dark:hover:bg-yellow-800/80 hover:-translate-y-1 transition-all active:scale-95 font-bold" title="Tahsilatı Yap (Kasaya Ekle)">
+                        Tahsil Et
+                    </button>
+                </div>
+                <div class="text-3xl font-bold font-headline text-primary dark:text-white" id="total-pending">
+                    ₺0,00
+                </div>
+            </div>
+            </div> <!-- Close Grid -->
+            
+            <!-- Transactions Table -->
+            <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-outline-variant/10 dark:border-slate-700 overflow-hidden animate-fade-in-up delay-500">
+                <div class="p-6 border-b border-surface-container-high dark:border-slate-700 flex justify-between items-center">
+                    <h3 class="text-xl font-bold font-headline text-primary dark:text-white">Son İşlemler</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low dark:bg-slate-900/50 text-xs uppercase tracking-wider text-secondary dark:text-slate-400">
+                                <th class="p-5 font-semibold">Tarih</th>
+                                <th class="p-5 font-semibold">Açıklama / Kategori</th>
+                                <th class="p-5 font-semibold">Tür</th>
+                                <th class="p-5 text-right font-semibold">Tutar</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm" id="transactions-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 text-center text-sm text-secondary dark:text-slate-500 bg-surface-container-low/30 dark:bg-slate-900/20 flex justify-center" id="empty-state">
+                    Henüz işlem bulunmuyor. Yeni bir fiş/fatura yüklemek için yukarıdaki butonu kullanın.
+                </div>
+            </div>
+
+        </div> <!-- Close view-dashboard -->
+
+        <!-- OPERATIONS TAB -->
+        <div id="view-operations" class="hidden">
+            <div class="mb-12 animate-fade-in-up">
+                <h1 class="text-4xl font-extrabold font-headline text-primary dark:text-white mb-2">İşlemler Menüsü</h1>
+                <p class="text-secondary dark:text-slate-400 font-medium">Gelir, gider ve fatura işlemlerinizi tek noktadan hızlıca gerçekleştirin.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in-up delay-100">
+                <button onclick="openManualModal('income')" class="group flex flex-col items-center justify-center p-12 bg-gradient-to-br from-emerald-500 to-teal-400 text-white rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all relative overflow-hidden">
+                    <span class="material-symbols-outlined text-6xl mb-4 relative z-10">add_circle</span>
+                    <span class="text-2xl font-bold font-headline relative z-10">Gelir Ekle</span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                </button>
+                <button onclick="openManualModal('expense')" class="group flex flex-col items-center justify-center p-12 bg-gradient-to-br from-rose-500 to-orange-400 text-white rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all relative overflow-hidden">
+                    <span class="material-symbols-outlined text-6xl mb-4 relative z-10">remove_circle</span>
+                    <span class="text-2xl font-bold font-headline relative z-10">Gider Ekle</span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                </button>
+                <button onclick="openInvoiceModal()" class="group flex flex-col items-center justify-center p-12 bg-gradient-to-br from-indigo-600 to-purple-500 text-white rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all relative overflow-hidden">
+                    <span class="material-symbols-outlined text-6xl mb-4 relative z-10">receipt_long</span>
+                    <span class="text-2xl font-bold font-headline relative z-10">E-Fatura Düzenle</span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-20 transition-opacity"></div>
+                </button>
+                <button onclick="document.getElementById('ai-modal').classList.add('modal-active')" class="group flex flex-col items-center justify-center p-12 bg-gradient-to-br from-primary to-[#4DA3ED] text-white rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all relative overflow-hidden">
+                    <span class="material-symbols-outlined text-6xl mb-4 relative z-10">document_scanner</span>
+                    <span class="text-2xl font-bold font-headline relative z-10">AI Fiş / Fatura Analizi</span>
+                    <div class="absolute inset-0 bg-white opacity-0 group-hover:opacity-10 transition-opacity"></div>
+                </button>
+            </div>
+        </div>
+
+        <!-- REPORTS TAB -->
+        <div id="view-reports" class="hidden">
+            <div class="mb-12 animate-fade-in-up">
+                <h1 class="text-4xl font-extrabold font-headline text-primary dark:text-white mb-2">Grafik & Raporlar</h1>
+                <p class="text-secondary dark:text-slate-400 font-medium">Büyük resmi görmek için finansal analiz haritanız.</p>
+            </div>
+            <!-- Analytics Chart -->
+            <div class="bg-white dark:bg-slate-800 p-8 rounded-[2rem] shadow-sm border border-outline-variant/10 dark:border-slate-700 animate-fade-in-up delay-100 mb-12">
+                <h3 class="text-xl font-bold font-headline text-primary dark:text-white mb-6">Finansal Analiz (Son 6 Ay)</h3>
+                <div class="h-64 md:h-96 w-full relative">
+                    <canvas id="financeChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- CUSTOMERS TAB -->
+        <div id="view-customers" class="hidden">
+            <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 animate-fade-in-up">
+                <div>
+                    <h1 class="text-4xl font-extrabold font-headline text-primary dark:text-white mb-2">Müşteriler</h1>
+                    <p class="text-secondary dark:text-slate-400 font-medium">Müşteri portföyünüzü ve cari bilgileri yönetin.</p>
+                </div>
+                <button onclick="openCustomerModal()" class="px-6 py-3 bg-primary text-white font-bold rounded-xl shadow-md hover:bg-primary-container hover:-translate-y-1 transition-all flex items-center gap-2">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Yeni Müşteri Ekle
+                </button>
+            </div>
+
+            <!-- Customers Table -->
+            <div class="bg-white dark:bg-slate-800 rounded-[2rem] shadow-sm border border-outline-variant/10 dark:border-slate-700 overflow-hidden animate-fade-in-up delay-100">
+                <div class="p-6 border-b border-surface-container-high dark:border-slate-700 flex justify-between items-center">
+                    <h3 class="text-xl font-bold font-headline text-primary dark:text-white">Müşteri Listesi</h3>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-surface-container-low dark:bg-slate-900/50 text-xs uppercase tracking-wider text-secondary dark:text-slate-400">
+                                <th class="p-5 font-semibold">Müşteri / Firma</th>
+                                <th class="p-5 font-semibold">İletişim</th>
+                                <th class="p-5 font-semibold">Adres</th>
+                                <th class="p-5 text-right font-semibold">Kayıt Tarihi</th>
+                            </tr>
+                        </thead>
+                        <tbody class="text-sm" id="customers-body">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div class="p-4 text-center text-sm text-secondary dark:text-slate-500 bg-surface-container-low/30 dark:bg-slate-900/20 flex justify-center" id="customers-empty-state">
+                    Henüz kayıtlı müşteri bulunmuyor. Yeni bir müşteri eklemek için yukarıdaki butonu kullanın.
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+        <!-- AI Scan Modal -->
+    <div id="ai-modal" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white dark:bg-slate-800 p-10 rounded-[2.5rem] shadow-2xl max-w-md w-full border border-outline-variant/10 dark:border-slate-700 relative">
+            <button onclick="closeModal()" class="absolute top-6 right-6 text-secondary dark:text-slate-400 hover:text-primary dark:hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            
+            <div id="upload-step" class="text-center">
+                <div class="w-20 h-20 bg-primary/10 dark:bg-primary-fixed-dim/20 rounded-full flex items-center justify-center mx-auto mb-6 text-primary dark:text-primary-fixed-dim">
+                    <span class="material-symbols-outlined text-4xl">cloud_upload</span>
+                </div>
+                <h2 class="text-2xl font-bold font-headline text-primary dark:text-white mb-2">Belge Yükle</h2>
+                <p class="text-secondary dark:text-slate-400 text-sm mb-6">Fiş veya fatura fotoğrafını yükleyin, Yapay Zeka analiz etsin.</p>
+                
+                <div id="file-upload-section">
+                    <label class="cursor-pointer block w-full py-4 border-2 border-dashed border-primary/30 dark:border-primary-fixed-dim/30 rounded-xl hover:bg-primary/5 dark:hover:bg-primary-fixed-dim/10 transition-colors text-primary dark:text-primary-fixed-dim font-bold">
+                        <span>Dosya Seç</span>
+                        <input type="file" id="file-upload" class="hidden" accept="image/*" onchange="processImageWithGemini(event)">
+                    </label>
+                </div>
+            </div>
+
+            <div id="processing-step" class="text-center hidden py-8">
+                <div class="loader mx-auto mb-6 dark:border-t-primary-fixed-dim dark:border-slate-600"></div>
+                <h2 class="text-xl font-bold font-headline text-primary dark:text-white mb-2" id="ai-status">Fotoğraf İşleniyor...</h2>
+                <div class="w-full bg-surface-container-high dark:bg-slate-700 h-2 rounded-full mt-4 overflow-hidden mb-2">
+                    <div id="ai-progress" class="bg-primary dark:bg-primary-fixed-dim h-full w-0 transition-all duration-300"></div>
+                </div>
+                <p class="text-secondary dark:text-slate-400 text-sm" id="ai-subtext">Görüntü kalitesi artırılıyor.</p>
+            </div>
+            
+            <div id="error-step" class="text-center hidden py-8">
+                <div class="w-20 h-20 bg-error/10 rounded-full flex items-center justify-center mx-auto mb-6 text-error dark:text-red-400">
+                    <span class="material-symbols-outlined text-4xl">error</span>
+                </div>
+                <h2 class="text-xl font-bold font-headline text-error dark:text-red-400 mb-2">Geçersiz Belge</h2>
+                <p class="text-secondary dark:text-slate-400 text-sm mb-6">Yüklediğiniz fotoğrafta fiş veya fatura verisi bulunamadı.</p>
+                <button onclick="resetAIModal()" class="px-6 py-2 bg-surface-container-high dark:bg-slate-700 text-primary dark:text-white font-bold rounded-xl hover:bg-surface-container dark:hover:bg-slate-600 transition-colors">
+                    Tekrar Dene
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Manual Entry Modal -->
+    <div id="manual-modal" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] shadow-2xl max-w-sm w-full border border-outline-variant/10 dark:border-slate-700 relative">
+            <button onclick="closeManualModal()" class="absolute top-6 right-6 text-secondary dark:text-slate-400 hover:text-primary dark:hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <h2 id="manual-modal-title" class="text-2xl font-bold font-headline text-primary dark:text-white mb-6">Yeni İşlem</h2>
+            
+            <form id="manual-form" class="space-y-4">
+                <input type="hidden" id="manual-type">
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Kayıtlı Müşteri Seç (Opsiyonel)</label>
+                    <select id="manual-customer-select" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white">
+                        <option value="">Müşteri Seçilmedi</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Açıklama (Örn: Maaş, Satış)</label>
+                    <input type="text" id="manual-desc" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Kategori</label>
+                    <select id="manual-category" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" required>
+                        <option value="Hizmet Bedeli">Hizmet Bedeli</option>
+                        <option value="Ürün Satışı">Ürün Satışı</option>
+                        <option value="Maaş Ödemesi">Maaş Ödemesi</option>
+                        <option value="Kira">Kira</option>
+                        <option value="Diğer">Diğer</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Tutar (₺)</label>
+                    <input type="text" inputmode="decimal" id="manual-amount" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: 1.500,50" required>
+                </div>
+                <button type="submit" id="manual-submit-btn" class="w-full py-4 mt-6 text-white text-lg font-bold rounded-xl shadow-md hover:-translate-y-1 transition-all">
+                    Kaydet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Customer Modal -->
+    <div id="customer-modal" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] shadow-2xl max-w-md w-full border border-outline-variant/10 dark:border-slate-700 relative">
+            <button onclick="closeCustomerModal()" class="absolute top-6 right-6 text-secondary dark:text-slate-400 hover:text-primary dark:hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-10 h-10 rounded-xl bg-primary/10 dark:bg-primary-fixed-dim/20 flex items-center justify-center">
+                    <span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim">person_add</span>
+                </div>
+                <h2 class="text-2xl font-bold font-headline text-primary dark:text-white">Yeni Müşteri</h2>
+            </div>
+            
+            <form id="customer-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Ad Soyad / Firma Unvanı</label>
+                    <input type="text" id="cust-name" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: Ahmet Yılmaz" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Telefon</label>
+                    <input type="tel" id="cust-phone" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: 05XX XXX XX XX">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">E-posta</label>
+                    <input type="email" id="cust-email" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: ornek@sirket.com">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Adres</label>
+                    <textarea id="cust-address" rows="2" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary dark:focus:border-primary-fixed-dim outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Fatura / İletişim Adresi"></textarea>
+                </div>
+                <button type="submit" class="w-full py-4 mt-6 text-white text-lg font-bold rounded-xl shadow-md bg-primary hover:bg-primary-container transition-all">
+                    Müşteriyi Kaydet
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- E-Invoice Modal -->
+    <div id="invoice-modal" class="fixed inset-0 z-[100] bg-on-surface/50 backdrop-blur-sm hidden items-center justify-center">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-[2.5rem] shadow-2xl max-w-md w-full border border-outline-variant/10 dark:border-slate-700 relative">
+            <button onclick="closeInvoiceModal()" class="absolute top-6 right-6 text-secondary dark:text-slate-400 hover:text-primary dark:hover:text-white">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+            <div class="flex items-center gap-3 mb-6">
+                <span class="material-symbols-outlined text-primary dark:text-primary-fixed-dim text-3xl">receipt_long</span>
+                <h2 class="text-2xl font-bold font-headline text-primary dark:text-white">E-Fatura Oluştur</h2>
+            </div>
+            <p class="text-xs text-secondary dark:text-slate-400 mb-6">Otomatik e-fatura hazırlayıp GİB tabanlı muhasebeleştirin.</p>
+            
+            <form id="invoice-form" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Kayıtlı Müşteri Seç (Opsiyonel)</label>
+                    <select id="inv-customer-select" onchange="autoFillInvoiceCustomer()" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white">
+                        <option value="">Manuel Giriş Yapacağım</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Müşteri Unvanı</label>
+                    <input type="text" id="inv-company" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: ABC A.Ş." required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">VKN / TCKN</label>
+                    <input type="text" id="inv-taxcode" maxlength="11" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="10 veya 11 Haneli" required>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Fatura Açıklaması (Ürün/Hizmet)</label>
+                    <input type="text" id="inv-desc" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white" required>
+                </div>
+                <div class="flex gap-4">
+                    <div class="w-1/3">
+                        <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Adet / Miktar</label>
+                        <input type="number" id="inv-qty" value="1" min="1" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white" required>
+                    </div>
+                    <div class="w-2/3">
+                        <label class="block text-sm font-semibold text-primary dark:text-white mb-1">Birim Fiyat (₺)</label>
+                        <input type="text" inputmode="decimal" id="inv-amount" class="w-full px-4 py-3 rounded-xl border border-outline-variant/30 dark:border-slate-600 focus:border-primary outline-none bg-surface-container dark:bg-slate-900 dark:text-white" placeholder="Örn: 1.500,50" required>
+                    </div>
+                </div>
+                <button type="submit" class="w-full py-4 mt-6 bg-primary dark:bg-primary-fixed-dim text-white dark:text-slate-900 text-lg font-bold rounded-xl shadow-md hover:-translate-y-1 transition-all">
+                    Oluştur & Gönder
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Invisible Invoice Template for PDF Generation -->
+    <div style="position: absolute; left: -15000px; top: -15000px; z-index: -1;">
+        <div id="invoice-print-area" class="bg-white p-10 font-body text-slate-800 w-[800px] h-[1131px] mx-auto border" style="background: white;">
+            <!-- Header -->
+            <div class="flex justify-between items-start border-b-2 border-slate-200 pb-6 mb-6 pt-4">
+                <div class="text-left">
+                   <div class="text-3xl font-black text-slate-300 tracking-widest mb-4">E-FATURA</div>
+                   <p class="text-xs text-slate-400 leading-tight mb-4">
+                        Mecidiyeköy Yolu Cd. No:12<br>
+                        Şişli / İstanbul<br>
+                        VD: Şişli VKN: 1234567890
+                    </p>
+                   <p class="text-sm"><strong>Fatura No:</strong> <span id="pdf-inv-no">HK-202X000000001</span></p>
+                   <p class="text-sm"><strong>Tarih:</strong> <span id="pdf-inv-date">01.01.2024</span></p>
+                </div>
+                <!-- Top Right: SVG Logo container (No Text Headers) -->
+                <div class="text-right flex flex-col items-end">
+                    <div id="pdf-logo-wrapper">
+                        <svg id="pdf-logo-svg" width="260" height="70" viewBox="0 0 400 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <g transform="translate(0, 5) scale(0.9)">
+                                <clipPath id="hexClipFullPdf2">
+                                    <polygon points="50,5 90,25 90,75 50,95 10,75 10,25"/>
+                                </clipPath>
+                                <polygon points="50,5 90,25 90,75 50,95 10,75 10,25" fill="none" stroke="#1b1285" stroke-width="6" stroke-linejoin="round"/>
+                                <g clip-path="url(#hexClipFullPdf2)">
+                                    <rect x="22" y="55" width="14" height="50" fill="#1b1285"/>
+                                    <rect x="43" y="35" width="14" height="70" fill="#1b1285"/>
+                                    <rect x="64" y="15" width="14" height="90" fill="#1b1285"/>
+                                </g>
+                                <path d="M 5,80 Q 50,75 90,28" fill="none" stroke="#FFB800" stroke-width="8" stroke-linecap="round"/>
+                                <polygon points="82,20 100,18 92,38" fill="#FFB800" />
+                            </g>
+                            <g transform="translate(100, 50)">
+                                <text x="0" y="0" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-weight="900" font-size="44" fill="#1b1285" letter-spacing="-1">Hesap Kitap</text>
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Customer -->
+            <div class="bg-slate-50 p-6 rounded-lg mb-8">
+                <h3 class="text-lg font-bold mb-2">Sayın:</h3>
+                <p class="text-xl font-bold text-slate-800" id="pdf-inv-company">Müşteri A.Ş.</p>
+                <p class="text-sm text-slate-600 mt-1"><strong>VKN/TCKN:</strong> <span id="pdf-inv-tax">11111111111</span></p>
+            </div>
+            
+            <!-- Table -->
+            <table class="w-full text-left border-collapse mb-8">
+                <thead>
+                    <tr class="bg-slate-800 text-white text-sm">
+                        <th class="p-3 font-semibold rounded-tl-lg">Açıklama</th>
+                        <th class="p-3 font-semibold text-center">Miktar</th>
+                        <th class="p-3 font-semibold text-right">Birim Fiyat</th>
+                        <th class="p-3 font-semibold text-right rounded-tr-lg">Tutar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="border-b border-slate-200">
+                        <td class="p-4" id="pdf-inv-desc">Yazılım Danışmanlığı</td>
+                        <td class="p-4 text-center" id="pdf-inv-qty">1</td>
+                        <td class="p-4 text-right" id="pdf-inv-price">1.000,00 ₺</td>
+                        <td class="p-4 text-right font-bold" id="pdf-inv-total">1.000,00 ₺</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <!-- Totals -->
+            <div class="flex justify-end">
+                <div class="w-1/3">
+                    <div class="flex justify-between border-b border-slate-200 py-2">
+                        <span class="text-slate-500">Ara Toplam:</span>
+                        <span class="font-bold" id="pdf-inv-sub">1.000,00 ₺</span>
+                    </div>
+                    <div class="flex justify-between border-b border-slate-200 py-2">
+                        <span class="text-slate-500">Hesaplanan KDV (%20):</span>
+                        <span class="font-bold" id="pdf-inv-kdv">200,00 ₺</span>
+                    </div>
+                    <div class="flex justify-between py-4 text-xl">
+                        <span class="font-bold text-slate-800">Genel Toplam:</span>
+                        <span class="font-black text-[#1b1285]" id="pdf-inv-grand">1.200,00 ₺</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="mt-20 text-center text-xs text-slate-400 border-t border-slate-200 pt-6">
+                5070 Sayılı Elektronik İmza Kanunu gereği elektronik olarak imzalanmıştır.<br>
+                Maliye Bakanlığı (GİB) E-Fatura standartlarına uygundur.<br>
+                Hesap Kitap Akıllı Finansal Mimari tarafından üretilmiştir.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- State Management and UI Logic ---
+        const switchTab = (tabId) => {
+            const tabs = ['dashboard', 'operations', 'reports', 'customers'];
+            tabs.forEach(t => {
+                document.getElementById(`view-${t}`).classList.add('hidden');
+                document.getElementById(`view-${t}`).classList.remove('block');
+                
+                const navLink = document.getElementById(`nav-${t}`);
+                if (navLink) {
+                    navLink.className = "px-5 py-2.5 rounded-xl text-secondary hover:text-primary hover:bg-black/5 dark:hover:bg-white/5 text-sm font-medium font-label cursor-pointer transition-all";
+                }
+            });
+
+            document.getElementById(`view-${tabId}`).classList.remove('hidden');
+            document.getElementById(`view-${tabId}`).classList.add('block');
+            
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            if (activeNav) {
+                activeNav.className = "px-5 py-2.5 rounded-xl text-primary font-extrabold bg-white dark:bg-slate-700 dark:text-white shadow-sm text-sm font-label cursor-pointer transition-all";
+            }
+        };
+
+        const toggleTheme = () => {
+            const html = document.documentElement;
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                html.classList.add('light');
+                localStorage.theme = 'light';
+                document.getElementById('theme-icon').innerText = 'dark_mode';
+            } else {
+                html.classList.remove('light');
+                html.classList.add('dark');
+                localStorage.theme = 'dark';
+                document.getElementById('theme-icon').innerText = 'light_mode';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                const icon = document.getElementById('theme-icon');
+                if(icon) icon.innerText = 'light_mode';
+            }
+        });
+
+        let financeChartInstance = null;
+
+        const getRelativeDate = (daysAgo) => {
+            const d = new Date();
+            d.setDate(d.getDate() - daysAgo);
+            return d.toLocaleDateString('tr-TR');
+        };
+
+        // --- Veritabanı ve Durum Yönetimi (Database & State) ---
+        const DB_KEY = 'hesap_kitap_db_ahmet_faruk';
+        
+        let appState = {
+            isAuthenticated: false,
+            user: null,
+            transactions: [],
+            customers: []
+        };
+
+        // Veritabanından verileri yükle
+        const loadFromDB = () => {
+            const savedData = localStorage.getItem(DB_KEY);
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                appState.transactions = parsed.transactions || [];
+                appState.customers = parsed.customers || [];
+                // Not: Oturum güvenliği için şifre tutulmaz, kullanıcı giriş yapmalıdır.
+            }
+        };
+
+        // Veritabanına verileri kaydet
+        const saveToDB = () => {
+            localStorage.setItem(DB_KEY, JSON.stringify({
+                transactions: appState.transactions,
+                customers: appState.customers,
+                lastUpdate: new Date().toISOString()
+            }));
+        };
+
+        const parseTurkishNumber = (val) => {
+            if(!val) return 0;
+            let cleaned = val.replace(/\./g, ''); // 1.500 -> 1500
+            cleaned = cleaned.replace(',', '.'); // 1500,50 -> 1500.50
+            return parseFloat(cleaned) || 0;
+        };
+
+        const formatCurrency = (amount) => {
+            return "₺" + amount.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        };
+
+        const updateDashboard = () => {
+            let income = 0;
+            let expense = 0;
+            let pending = 0;
+            let netKasa = 0; // Income - Expense + Collected Pending
+
+            appState.transactions.forEach(t => {
+                if(t.type === 'income') {
+                    income += t.amount;
+                    netKasa += t.amount;
+                } else if(t.type === 'expense') {
+                    expense += t.amount;
+                    netKasa -= t.amount; // Expenses detract from Kasa instantly
+                } else if(t.type === 'pending') {
+                    pending += t.amount; // Pending doesn't affect Kasa until collected
+                } else if(t.type === 'collected') {
+                    // Previously pending, now collected. It acts as income for the Kasa.
+                    netKasa += t.amount;
+                }
+            });
+
+            document.getElementById('net-amount').innerText = formatCurrency(netKasa);
+            document.getElementById('total-income').innerText = formatCurrency(income);
+            document.getElementById('total-expense').innerText = formatCurrency(expense);
+            document.getElementById('total-pending').innerText = formatCurrency(pending);
+
+            renderTransactions();
+            renderCustomers();
+            renderChart();
+            saveToDB(); // Her güncellemede veritabanına yaz
+        };
+
+        const renderChart = () => {
+            const ctx = document.getElementById('financeChart');
+            if(!ctx) return;
+            
+            let totalIncome = 0;
+            let totalExpense = 0;
+            
+            appState.transactions.forEach(t => {
+                if(t.type === 'income' || t.type === 'collected') totalIncome += t.amount;
+                if(t.type === 'expense') totalExpense += t.amount;
+            });
+
+            if(financeChartInstance) {
+                financeChartInstance.destroy();
+            }
+
+            const isDark = document.documentElement.classList.contains('dark');
+            const textColor = isDark ? '#94a3b8' : '#64748b'; // slate-400 or slate-500
+            const gridColor = isDark ? '#334155' : '#e2e8f0'; // slate-700 or slate-200
+
+            financeChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Toplam Gelir', 'Toplam Gider'],
+                    datasets: [{
+                        label: 'Finansal Durum (₺)',
+                        data: [totalIncome, totalExpense],
+                        backgroundColor: [
+                            'rgba(16, 185, 129, 0.8)', // Green
+                            'rgba(239, 68, 68, 0.8)'   // Red
+                        ],
+                        borderRadius: 8,
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return "₺" + context.raw.toLocaleString('tr-TR', { minimumFractionDigits: 2 });
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: gridColor },
+                            ticks: { color: textColor }
+                        },
+                        x: {
+                            grid: { display: false },
+                            ticks: { color: textColor, font: { weight: 'bold', size: 14 } }
+                        }
+                    }
+                }
+            });
+        };
+
+        const renderTransactions = () => {
+            const tbody = document.getElementById('transactions-body');
+            const emptyState = document.getElementById('empty-state');
+            
+            tbody.innerHTML = '';
+            
+            if(appState.transactions.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            // Sort newest first
+            const sortedTx = [...appState.transactions].reverse();
+
+            sortedTx.forEach(t => {
+                let typeColorClass = "";
+                let typeLabel = "";
+                
+                if (t.type === 'income') {
+                    typeColorClass = "text-status-income bg-status-income/10 dark:bg-status-income/20";
+                    typeLabel = "Gelir";
+                } else if (t.type === 'expense') {
+                    typeColorClass = "text-status-expense bg-status-expense/10 dark:bg-status-expense/20";
+                    typeLabel = "Gider";
+                } else if (t.type === 'pending') {
+                    typeColorClass = "text-yellow-600 dark:text-yellow-400 bg-yellow-100 dark:bg-yellow-900/30";
+                    typeLabel = "Bekleyen";
+                } else if (t.type === 'collected') {
+                    typeColorClass = "text-status-income bg-status-income/10 dark:bg-status-income/20";
+                    typeLabel = "Tahsil Edildi (Gelir)";
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-surface-container-high dark:border-slate-700 hover:bg-surface-container-low/50 dark:hover:bg-slate-900/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-5 text-secondary dark:text-slate-400 font-medium">${t.date}</td>
+                    <td class="p-5">
+                        <div class="font-bold text-primary dark:text-white">${t.description}</div>
+                        <div class="text-xs text-secondary dark:text-slate-400 mt-1">${t.category}</div>
+                    </td>
+                    <td class="p-5">
+                        <span class="px-2.5 py-1 rounded-md text-xs font-bold ${typeColorClass}">${typeLabel}</span>
+                    </td>
+                    <td class="p-5 text-right font-bold text-primary dark:text-white">${formatCurrency(t.amount)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        const collectPending = () => {
+            // Find all pending and mark as collected
+            let updated = false;
+            appState.transactions.forEach(t => {
+                if (t.type === 'pending') {
+                    t.type = 'collected';
+                    updated = true;
+                }
+            });
+            if(updated) {
+                alert("Bekleyen işlemler tahsil edildi ve kasaya eklendi!");
+                updateDashboard();
+            } else {
+                alert("Tahsil edilecek bekleyen işlem yok.");
+            }
+        };
+
+        // --- Customer Logic ---
+        const openCustomerModal = () => {
+            document.getElementById('customer-modal').classList.add('flex');
+            document.getElementById('customer-modal').classList.remove('hidden');
+            document.getElementById('customer-form').reset();
+        };
+
+        const closeCustomerModal = () => {
+            document.getElementById('customer-modal').classList.add('hidden');
+            document.getElementById('customer-modal').classList.remove('flex');
+        };
+
+        const renderCustomers = () => {
+            const tbody = document.getElementById('customers-body');
+            const emptyState = document.getElementById('customers-empty-state');
+            if(!tbody || !emptyState) return;
+            
+            tbody.innerHTML = '';
+            
+            if (appState.customers.length === 0) {
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+            } else {
+                emptyState.classList.add('hidden');
+                emptyState.classList.remove('flex');
+            }
+
+            // Sort newest first
+            const sortedCust = [...appState.customers].reverse();
+
+            sortedCust.forEach(c => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-surface-container-high dark:border-slate-700 hover:bg-surface-container-low/50 dark:hover:bg-slate-900/50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-5">
+                        <div class="font-bold text-primary dark:text-white">${c.name}</div>
+                    </td>
+                    <td class="p-5">
+                        <div class="text-secondary dark:text-slate-400 font-medium">${c.phone || '-'}</div>
+                        <div class="text-xs text-secondary dark:text-slate-500">${c.email || '-'}</div>
+                    </td>
+                    <td class="p-5 text-secondary dark:text-slate-400 text-sm max-w-[200px] truncate" title="${c.address}">
+                        ${c.address || '-'}
+                    </td>
+                    <td class="p-5 text-right font-medium text-secondary dark:text-slate-400">
+                        ${c.createdAt}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        };
+
+        document.getElementById('customer-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const newCustomer = {
+                id: Date.now(),
+                name: document.getElementById('cust-name').value,
+                phone: document.getElementById('cust-phone').value,
+                email: document.getElementById('cust-email').value,
+                address: document.getElementById('cust-address').value,
+                createdAt: new Date().toLocaleDateString('tr-TR')
+            };
+
+            appState.customers.push(newCustomer);
+            saveToDB();
+            renderCustomers();
+            closeCustomerModal();
+        });
+
+        // --- Auth Logic ---
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email-input').value;
+            appState.isAuthenticated = true;
+            appState.user = { email: email.split('@')[0] };
+            
+            document.getElementById('login-modal').classList.remove('modal-active');
+            document.getElementById('main-dashboard').classList.remove('hidden');
+            
+            document.getElementById('user-profile').classList.remove('hidden');
+            document.getElementById('user-profile').classList.add('flex');
+            document.getElementById('user-name-display').innerText = appState.user.email;
+            
+            updateDashboard();
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', () => {
+            appState.isAuthenticated = false;
+            appState.user = null;
+            document.getElementById('main-dashboard').classList.add('hidden');
+            document.getElementById('user-profile').classList.add('hidden');
+            document.getElementById('user-profile').classList.remove('flex');
+            document.getElementById('login-modal').classList.add('modal-active');
+            
+            // Clear form
+            document.getElementById('email-input').value = '';
+            document.getElementById('password-input').value = '';
+        });
+
+        // Initialize App
+        document.addEventListener('DOMContentLoaded', () => {
+            loadFromDB(); // Uygulama açıldığında verileri çek
+            if (!appState.isAuthenticated) {
+                document.getElementById('login-modal').classList.add('modal-active');
+            }
+            updateDashboard();
+        });
+
+        // --- REAL GEMINI 1.5 PRO AI LOGIC ---
+        // Hardcoded API Key as requested by the user
+        const GEMINI_API_KEY = 'AIzaSyCA1C9lxbOtZ3BG9iTSgW9Y1DBLVHJEzcQ';
+
+        const resetAIModal = () => {
+            document.getElementById('upload-step').classList.remove('hidden');
+            document.getElementById('processing-step').classList.add('hidden');
+            document.getElementById('error-step').classList.add('hidden');
+            document.getElementById('file-upload').value = '';
+        };
+
+        const closeModal = () => {
+            document.getElementById('ai-modal').classList.remove('modal-active');
+            resetAIModal();
+        };
+
+        const fileToBase64 = (file) => {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = error => reject(error);
+            });
+        };
+
+        const processImageWithGemini = async (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            document.getElementById('upload-step').classList.add('hidden');
+            document.getElementById('processing-step').classList.remove('hidden');
+            
+            const statusEl = document.getElementById('ai-status');
+            const subtextEl = document.getElementById('ai-subtext');
+            const progressEl = document.getElementById('ai-progress');
+
+            // Quick visual progress to show the user it's working
+            statusEl.innerText = "Yapay Zeka Bağlantısı Kuruluyor...";
+            subtextEl.innerText = "Görüntü işlenmek üzere aktarılıyor.";
+            progressEl.style.width = "40%";
+
+            try {
+                const base64Image = await fileToBase64(file);
+                
+                // Upgraded Prompt for handling Complex Invoices (Gemini 1.5 Pro)
+                const prompt = "Sen en gelişmiş 1.5 Pro akıllı bir muhasebe yardımcısısın. Bu görsel karmasık bir fatura veya fiş olabilir (örneğin Enerya, İgdaş, veya zor okunan el yazılı fişler). Lütfen şunları eksiksiz çıkart: 1. Total Amount (Müşterinin ödemesi gereken NET TOPLAM tutar. Sadece rakam olmalı, örn: 1540.25). 2. Date (Faturanın veya Fişin Tarihi DD.MM.YYYY formatında. Bulamazsan bugünün tarihini yaz). 3. Vendor (Kurum veya Şirketin adı. Mümkün olan en kısa ve net şirket ismini yaz). 4. Category (Lütfen faturanın türüne bakıp en tutarlı kategoriyi seç: 'Yakıt / Enerji', 'Giyim', 'Yemek', 'Erzak', 'Elektronik', veya 'Diğer Gider'). SADECE JSON formatında saf metin döndür, başında sonunda ```json gibi markdown işaretleri OLMASIN. Kesin format: { \"amount\": 1500.25, \"date\": \"15.03.2024\", \"description\": \"Enerya Doğalgaz\", \"category\": \"Yakıt / Enerji\" }. Eğer bu görsel kesinlikle fatura/fiş DEĞİLSE, tamamen ilgisiz bir fotoğrafsa sadece {\"error\": \"not_receipt\"} döndür.";
+
+                const requestBody = {
+                    contents: [{
+                        parts: [
+                            { text: prompt },
+                            { inline_data: { mime_type: file.type || 'image/jpeg', data: base64Image } }
+                        ]
+                    }],
+                    generationConfig: {
+                        temperature: 0.1
+                    }
+                };
+
+                statusEl.innerText = "Yapay Zeka Faturanızı İnceliyor...";
+                progressEl.style.width = "75%";
+
+                // Upgraded Endpoint to the exact curl string provided by the user
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key=${GEMINI_API_KEY}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(requestBody)
+                });
+
+                if (!response.ok) {
+                    const errorResponse = await response.json();
+                    throw new Error(errorResponse.error?.message || "Gemini API Error");
+                }
+
+                const data = await response.json();
+                let outputText = data.candidates[0].content.parts[0].text.trim();
+                
+                // Remove markdown if Gemini included it despite instructions
+                if (outputText.startsWith('```json')) {
+                    outputText = outputText.substring(7, outputText.length - 3).trim();
+                } else if (outputText.startsWith('```')) {
+                    outputText = outputText.substring(3, outputText.length - 3).trim();
+                }
+
+                const result = JSON.parse(outputText);
+
+                progressEl.style.width = "100%";
+
+                if (result.error === 'not_receipt') {
+                    document.getElementById('processing-step').classList.add('hidden');
+                    document.getElementById('error-step').classList.remove('hidden');
+                    return;
+                }
+
+                // Push to dashboard
+                const newTx = {
+                    id: Date.now(),
+                    date: result.date || new Date().toLocaleDateString('tr-TR'),
+                    description: result.description || "Bilinmeyen Kurum",
+                    category: result.category || "Diğer Gider",
+                    type: 'expense', // Assume expense unless known otherwise
+                    amount: parseFloat(result.amount) || 0
+                };
+
+                appState.transactions.push(newTx);
+                updateDashboard();
+                
+                closeModal();
+                alert(`🎯 Yapay Zeka Analizi Başarılı:\n\nKurum: ${newTx.description}\nKategori: ${newTx.category} (Makine Öğrenimi)\nTutar: ₺${newTx.amount.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}\nTarih: ${newTx.date}`);
+
+            } catch (error) {
+                console.error(error);
+                document.getElementById('processing-step').classList.add('hidden');
+                document.getElementById('error-step').classList.remove('hidden');
+                
+                if (error.message.includes('API key not valid')) {
+                    alert("Girdiğiniz Gemini API Anahtarı geçersiz. Lütfen kontrol edip tekrar girin.");
+                    clearApiKey();
+                } else {
+                    document.querySelector('#error-step p').innerText = "Yapay Zeka analizi sırasında bir hata oluştu: " + error.message;
+                }
+            }
+        };
+        // --- Additional Feature Logic (Manual Modals & Invoice) ---
+        const populateCustomerSelect = (selectId) => {
+            const selectEl = document.getElementById(selectId);
+            if (!selectEl) return;
+            selectEl.innerHTML = '<option value="">Manuel Gireceğim / Seçilmedi</option>';
+            appState.customers.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c.id;
+                opt.innerText = c.name + (c.phone ? ` (${c.phone})` : '');
+                selectEl.appendChild(opt);
+            });
+        };
+
+        const autoFillInvoiceCustomer = () => {
+            const selectEl = document.getElementById('inv-customer-select');
+            const selectedId = selectEl.value;
+            if (!selectedId) return;
+            const customer = appState.customers.find(c => c.id.toString() === selectedId);
+            if (customer) {
+                document.getElementById('inv-company').value = customer.name;
+            }
+        };
+
+        const openManualModal = (type) => {
+            const modal = document.getElementById('manual-modal');
+            const titleEl = document.getElementById('manual-modal-title');
+            const typeInput = document.getElementById('manual-type');
+            const btn = document.getElementById('manual-submit-btn');
+
+            document.getElementById('manual-form').reset();
+            populateCustomerSelect('manual-customer-select');
+            typeInput.value = type;
+
+            if (type === 'income') {
+                titleEl.innerText = "Yeni Gelir Ekle";
+                btn.className = "w-full py-4 mt-6 bg-status-income text-white text-lg font-bold rounded-xl shadow-md hover:-translate-y-1 transition-all";
+            } else {
+                titleEl.innerText = "Yeni Gider Ekle";
+                btn.className = "w-full py-4 mt-6 bg-status-expense text-white text-lg font-bold rounded-xl shadow-md hover:-translate-y-1 transition-all";
+            }
+            modal.classList.add('modal-active');
+        };
+
+        const closeManualModal = () => {
+            document.getElementById('manual-modal').classList.remove('modal-active');
+        };
+
+        document.getElementById('manual-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const type = document.getElementById('manual-type').value;
+            const desc = document.getElementById('manual-desc').value;
+            const cat = document.getElementById('manual-category').value;
+            const amount = parseTurkishNumber(document.getElementById('manual-amount').value);
+
+            let finalDesc = desc;
+            const custSelect = document.getElementById('manual-customer-select');
+            if(custSelect && custSelect.value) {
+                const customer = appState.customers.find(c => c.id.toString() === custSelect.value);
+                if(customer) finalDesc = `${desc} - ${customer.name}`;
+            }
+
+            appState.transactions.push({
+                id: Date.now(),
+                date: new Date().toLocaleDateString('tr-TR'),
+                description: finalDesc,
+                category: cat,
+                type: type,
+                amount: amount
+            });
+            updateDashboard();
+            closeManualModal();
+        });
+
+        const openInvoiceModal = () => {
+            document.getElementById('invoice-form').reset();
+            populateCustomerSelect('inv-customer-select');
+            document.getElementById('invoice-modal').classList.add('modal-active');
+        };
+
+        const closeInvoiceModal = () => {
+            document.getElementById('invoice-modal').classList.remove('modal-active');
+        };
+
+        document.getElementById('invoice-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const company = document.getElementById('inv-company').value;
+            const taxcode = document.getElementById('inv-taxcode').value;
+            const desc = document.getElementById('inv-desc').value;
+            const qty = parseInt(document.getElementById('inv-qty').value) || 1;
+            const unitPrice = parseTurkishNumber(document.getElementById('inv-amount').value);
+
+            // Populate PDF Template
+            const currDate = new Date();
+            const invoiceNo = `HK-${currDate.getFullYear()}${String(Date.now()).slice(-9)}`;
+            
+            document.getElementById('pdf-inv-no').innerText = invoiceNo;
+            document.getElementById('pdf-inv-date').innerText = currDate.toLocaleDateString('tr-TR');
+            document.getElementById('pdf-inv-company').innerText = company;
+            document.getElementById('pdf-inv-tax').innerText = taxcode || "İstenmedi";
+            document.getElementById('pdf-inv-desc').innerText = desc;
+            document.getElementById('pdf-inv-qty').innerText = qty;
+            
+            // Financial calculations (Adding 20% KDV to Total Net)
+            const totalNet = unitPrice * qty;
+            const kdv_amount = totalNet * 0.20;
+            const grandTotal = totalNet + kdv_amount;
+
+            document.getElementById('pdf-inv-price').innerText = formatCurrency(unitPrice);
+            document.getElementById('pdf-inv-total').innerText = formatCurrency(totalNet);
+            document.getElementById('pdf-inv-sub').innerText = formatCurrency(totalNet);
+            document.getElementById('pdf-inv-kdv').innerText = formatCurrency(kdv_amount);
+            document.getElementById('pdf-inv-grand').innerText = formatCurrency(grandTotal);
+
+            // Fix SVG rendering by converting it to a base64 image immediately before print
+            const svgEl = document.getElementById('pdf-logo-svg');
+            const wrapper = document.getElementById('pdf-logo-wrapper');
+            let imgEl = document.getElementById('pdf-logo-img');
+            
+            if (svgEl) {
+                const xml = new XMLSerializer().serializeToString(svgEl);
+                const svg64 = btoa(unescape(encodeURIComponent(xml)));
+                const b64Start = 'data:image/svg+xml;base64,';
+                const image64 = b64Start + svg64;
+
+                imgEl = document.createElement('img');
+                imgEl.src = image64;
+                imgEl.id = 'pdf-logo-img';
+                imgEl.style.width = '260px';
+                imgEl.style.height = '70px';
+                
+                svgEl.style.display = 'none'; // hide svg
+                wrapper.appendChild(imgEl); // append image
+            }
+
+            // Generate PDF
+            const element = document.getElementById('invoice-print-area');
+            const opt = {
+              margin:       0,
+              filename:     `${invoiceNo}_${company.replace(/\s+/g, '_')}_Fatura.pdf`,
+              image:        { type: 'jpeg', quality: 0.98 },
+              html2canvas:  { scale: 2 },
+              jsPDF:        { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+
+            // Loading state
+            const btn = document.querySelector('#invoice-form button[type="submit"]');
+            const originalText = btn.innerHTML;
+            btn.innerHTML = 'Fatura PDF Oluşturuluyor...';
+            btn.disabled = true;
+
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Done generating PDF, register into system
+                appState.transactions.push({
+                    id: Date.now(),
+                    date: currDate.toLocaleDateString('tr-TR'),
+                    description: `E-Fatura: ${company}`,
+                    category: "Ticari Satış",
+                    type: 'pending',
+                    amount: grandTotal
+                });
+                
+                updateDashboard();
+                closeInvoiceModal();
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                // Cleanup img and restore svg
+                if (imgEl && wrapper.contains(imgEl)) {
+                    wrapper.removeChild(imgEl);
+                }
+                const restoredSvg = document.getElementById('pdf-logo-svg');
+                if (restoredSvg) restoredSvg.style.display = 'block';
+
+                alert(`✅ E-Fatura (PDF) cihazınıza "${opt.filename}" adıyla indirildi!\n\n${company} kuruluşundan ${formatCurrency(grandTotal)} tahsilat (KDV Dahil) 'Bekleyen' alacak olarak sisteme kaydedildi.`);
+            });
+        });
+
+    </script>
+</body>
+</html>

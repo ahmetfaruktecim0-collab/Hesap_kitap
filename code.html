@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+
+<html class="light" lang="tr"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#435b9f",
+                        "on-tertiary-container": "#00a371",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed-variant": "#38485d",
+                        "on-primary-fixed": "#00174a",
+                        "surface-container-low": "#f2f4f6",
+                        "on-surface-variant": "#444650",
+                        "on-secondary-fixed": "#0b1c30",
+                        "surface-dim": "#d8dadc",
+                        "outline": "#757682",
+                        "on-background": "#191c1e",
+                        "on-tertiary-fixed": "#002113",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#b7c8e1",
+                        "surface-container-highest": "#e0e3e5",
+                        "on-primary-fixed-variant": "#2a4386",
+                        "tertiary-container": "#002f1e",
+                        "surface-container": "#eceef0",
+                        "error": "#ba1a1a",
+                        "on-secondary-container": "#54647a",
+                        "surface-bright": "#f7f9fb",
+                        "primary-fixed-dim": "#b3c5ff",
+                        "on-primary-container": "#758dd5",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "surface-variant": "#e0e3e5",
+                        "tertiary": "#00180d",
+                        "primary-fixed": "#dbe1ff",
+                        "secondary-container": "#d0e1fb",
+                        "secondary": "#505f76",
+                        "outline-variant": "#c5c6d2",
+                        "tertiary-fixed": "#6ffbbe",
+                        "on-error-container": "#93000a",
+                        "surface-container-lowest": "#ffffff",
+                        "surface": "#f7f9fb",
+                        "background": "#f7f9fb",
+                        "on-surface": "#191c1e",
+                        "surface-container-high": "#e6e8ea",
+                        "secondary-fixed": "#d3e4fe",
+                        "primary-container": "#002366",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "primary": "#00113a",
+                        "inverse-surface": "#2d3133",
+                        "inverse-primary": "#b3c5ff",
+                        "on-tertiary": "#ffffff",
+                        "inverse-on-surface": "#eff1f3",
+                        "on-error": "#ffffff",
+                        "error-container": "#ffdad6"
+                    },
+                    fontFamily: {
+                        "headline": ["Manrope"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                    maxWidth: {
+                        "content": "1200px",
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-effect {
+            background: rgba(247, 249, 251, 0.7);
+            backdrop-filter: blur(24px);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .animate-bounce-subtle {
+            animation: bounce-subtle 3s infinite ease-in-out;
+        }
+        @keyframes bounce-subtle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+    </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased">
+<!-- Top Navigation Bar -->
+<header class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-sm fixed top-0 w-full z-50">
+<div class="max-w-content mx-auto px-6 py-4 flex justify-between items-center">
+<div class="flex items-center gap-10">
+<div class="text-2xl font-black tracking-tight text-primary font-headline">
+                    Hesap Kitap
+                </div>
+<nav class="hidden md:flex items-center space-x-8">
+<a class="text-primary font-bold border-b-2 border-primary pb-1 text-sm font-label" href="#">Dashboard</a>
+<a class="text-secondary hover:text-primary transition-colors text-sm font-label" href="#">Invoices</a>
+<a class="text-secondary hover:text-primary transition-colors text-sm font-label" href="#">Receipts</a>
+<a class="text-secondary hover:text-primary transition-colors text-sm font-label" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center space-x-4">
+<button class="px-5 py-2.5 text-on-secondary-container font-semibold rounded-xl hover:bg-surface-container-high transition-colors text-sm">
+                    Upload Invoice
+                </button>
+<button class="px-6 py-2.5 bg-primary text-white font-semibold rounded-xl shadow-md hover:shadow-lg active:scale-95 transition-all text-sm">
+                    Start Scanning
+                </button>
+</div>
+</div>
+</header>
+<main class="pt-20">
+<!-- Hero Section -->
+<section class="relative min-h-[800px] flex items-center overflow-hidden py-16 px-6">
+<div class="max-w-content mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-16 items-center">
+<!-- Hero Content -->
+<div class="lg:col-span-7 space-y-8 z-10">
+<div class="inline-flex items-center px-4 py-1.5 rounded-full bg-secondary-container text-on-secondary-container text-[11px] font-bold font-label uppercase tracking-widest">
+                        Antigravity Presentation
+                    </div>
+<h1 class="text-5xl md:text-7xl font-extrabold font-headline leading-[1.1] tracking-tight text-primary">
+                        Akıllı Finansal <br/>
+<span class="text-on-primary-container">Mimari</span>
+</h1>
+<p class="text-lg md:text-xl text-secondary max-w-xl font-medium leading-relaxed">
+                        Yapay zeka destekli fatura ve fiş yönetimi ile finansal süreçlerinizi otomatikleştirin. Geleceğin dijital özel bankacılık deneyimiyle tanışın.
+                    </p>
+<div class="flex flex-wrap gap-4 pt-4">
+<button class="group flex items-center gap-3 px-10 py-4 bg-primary text-white text-lg font-bold rounded-xl shadow-xl transition-all hover:bg-primary-container">
+<span>Hemen Tara</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">document_scanner</span>
+</button>
+<button class="px-10 py-4 bg-white border border-outline-variant text-primary text-lg font-bold rounded-xl hover:bg-surface-container-low transition-colors">
+                            Belge Yükle
+                        </button>
+</div>
+<div class="flex items-center gap-6 pt-12">
+<div class="flex -space-x-3">
+<img alt="Professional executive" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7-437oQOW6YZ1KHAeF02kr1-hy6c-wFYdRTKt44ztDis16pB3OYizMfj1IRFtFwHUNaUCF2WXy4MOslMXJmRmfu1oduvI_yqRKv6TKWq8y7L0nse9Fe7gfn8KRXpiXjCGgx_70NuRJCnq0-cHYyWi9PoMOH2bPklvrYDUkQD1XzR3-b0Mhg8VONqk8MO0aMIjszFq5e_NxbMPDUPmLHcH7uKc6KlJzdYT7n5eW2woUfIcGbotbBlG2yiEPGyY0ahYrkAnTUDOVI8"/>
+<img alt="Entrepreneur" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDaUy0UrJ1i6p5I3lfmwohsuNUB-rp1L44bV8oZXx5dKe0Q6z8LlT0TVmBBCk6cE5ho2ONoIEMpdZ9N8g9R93t8sQ7Sv92l9wyXsAl0BArzYtmmXt-rlOIjZ-yYHDG5Lq-2Ac4OlJwXrZ4dMFwIM4W8wc3eBJIF7KtRF8f6DXrSmyOeYIpn7FZe5iesxJWhkuwyRkbO-6BqNC5w9zpY4EuWkiNbTvibTIX5UIU6mSgYYcTgy6UkcJ0b43KQThOVJL4kK6F2zD8dwg8"/>
+<img alt="Finance Professional" class="w-12 h-12 rounded-full border-2 border-white object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAapcuo1eX6w9-TIQqfNR-Em9M3oiSlxjthVY4PuJzwzKN8HSz6u1wGC_gWxrEfoUM6Xw2jkHKIRc68ZpKsl1N0L4tN850AbuPDQPm9OEwhbRw4v9Ce05JL5Aws2RYhrENB8wZg9Sqv7__A5Ctr5s7uon7HvVDGGI6CZEPkS3NENUrfBhZvoICgLSoMViK4K3jqDjS3XiSZH3eFf-5pyaSkBobijz4GvQ7SHh4z0id6dwkcMQ4T7TWFmHu364GL4jtZUjJIL68lfQU"/>
+</div>
+<div class="text-sm font-medium text-secondary">
+<span class="font-bold text-primary">5,000+</span> profesyonel tarafından güveniliyor
+                        </div>
+</div>
+</div>
+<!-- Hero Visual -->
+<div class="lg:col-span-5 relative flex justify-center items-center">
+<div class="relative w-full max-w-md aspect-[4/5]">
+<div class="absolute inset-0 bg-primary-container/10 rounded-[3rem] rotate-3 scale-105"></div>
+<div class="relative z-10 h-full w-full bg-white rounded-[2.5rem] shadow-2xl overflow-hidden border border-outline-variant/10">
+<img alt="Office interface preview" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAxwFmNpB3Zn4UXrG7G68n6FdmmpqKWTfzmPP61cp5tj4bOUdx-1GcfFQ4srWoYa5qF5WOXL9Yo5rTqr4zbzSz-jEknQ_DdW4hA4jyeJbjvh2ONVjBwBhjlOnC41UOzPaxJhj3P0ibqyHAEbQdivQh7-JYet-J3saSYaLJPDUtknTWqUmcgNjQpXcIOTam7arpVl7dCkkSOkSoW4WkNcWvokh7X4DaoOctf_2pLGTJ4SZUNXEFFzrC8jnxsr_lhO5g47ZiQ7yipw6E"/>
+<div class="absolute inset-0 bg-gradient-to-t from-primary/60 via-transparent to-transparent flex flex-col justify-end p-8">
+<div class="glass-effect p-6 rounded-2xl border border-white/20">
+<div class="flex justify-between items-center mb-4">
+<div class="flex flex-col">
+<span class="text-[10px] font-bold uppercase tracking-wider text-secondary">Toplam Harcama</span>
+<span class="text-2xl font-extrabold font-headline text-primary">₺42.850,00</span>
+</div>
+<div class="bg-on-tertiary-container/10 p-2 rounded-lg">
+<span class="material-symbols-outlined text-on-tertiary-container text-xl" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+</div>
+</div>
+<div class="h-2 w-full bg-surface-container-highest rounded-full overflow-hidden">
+<div class="h-full bg-on-tertiary-container w-[70%]"></div>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Badge -->
+<div class="absolute -top-6 -right-6 glass-effect p-4 rounded-2xl shadow-xl z-20 border border-white/40 animate-bounce-subtle">
+<div class="flex items-center gap-3">
+<div class="bg-primary text-white p-2 rounded-xl">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+</div>
+<div class="flex flex-col">
+<span class="text-[10px] font-bold uppercase text-secondary">AI Doğrulama</span>
+<span class="text-sm font-bold text-primary">%99.8 Kesinlik</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- BG Elements -->
+<div class="absolute -top-24 -left-24 w-96 h-96 bg-primary/5 rounded-full blur-[120px]"></div>
+<div class="absolute bottom-0 right-0 w-[600px] h-[600px] bg-on-tertiary-container/5 rounded-full blur-[150px]"></div>
+</section>
+<!-- Features Grid -->
+<section class="py-32 px-6 bg-surface-container-low">
+<div class="max-w-content mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-20 gap-8">
+<div class="space-y-4">
+<h2 class="text-4xl font-extrabold font-headline text-primary">Neden Hesap Kitap?</h2>
+<p class="text-lg text-secondary max-w-xl">Finansal verilerinizi sadece okumuyoruz, onları gelecekteki kararlarınız için stratejik bilgilere dönüştürüyoruz.</p>
+</div>
+<div class="flex items-center gap-2 text-primary font-bold group cursor-pointer hover:underline underline-offset-4 decoration-2">
+<span>Tüm Özellikleri Gör</span>
+<span class="material-symbols-outlined group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</div>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+<!-- Feature 1 -->
+<div class="bg-white p-10 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-outline-variant/10">
+<div class="w-16 h-16 bg-surface-container-high rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary group-hover:text-white transition-all">
+<span class="material-symbols-outlined text-3xl">category</span>
+</div>
+<h3 class="text-2xl font-bold font-headline mb-4 text-primary">Otomatik Kategorizasyon</h3>
+<p class="text-secondary leading-relaxed">
+                            Yüklediğiniz her belge, yapay zeka tarafından analiz edilir ve vergi dönemine uygun şekilde anında kategorize edilir.
+                        </p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-white p-10 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-outline-variant/10">
+<div class="w-16 h-16 bg-surface-container-high rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary group-hover:text-white transition-all">
+<span class="material-symbols-outlined text-3xl">document_scanner</span>
+</div>
+<h3 class="text-2xl font-bold font-headline mb-4 text-primary">OCR Teknolojisi</h3>
+<p class="text-secondary leading-relaxed">
+                            En karmaşık el yazısı fişlerden dijital faturalara kadar, veriyi %99,8 doğruluk payı ile saniyeler içinde çıkarıyoruz.
+                        </p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-white p-10 rounded-[2.5rem] shadow-sm hover:shadow-xl hover:-translate-y-2 transition-all duration-300 group border border-outline-variant/10">
+<div class="w-16 h-16 bg-surface-container-high rounded-2xl flex items-center justify-center mb-8 group-hover:bg-primary group-hover:text-white transition-all">
+<span class="material-symbols-outlined text-3xl">payments</span>
+</div>
+<h3 class="text-2xl font-bold font-headline mb-4 text-primary">TL Bazlı Raporlama</h3>
+<p class="text-secondary leading-relaxed">
+                            Dövizli işlemlerinizi güncel kur ile anında ₺ bazına çevirerek finansal durumunuzu tek bir birim üzerinden izlemenizi sağlarız.
+                        </p>
+</div>
+</div>
+</div>
+</section>
+<!-- Product Preview -->
+<section class="py-32 px-6 bg-surface">
+<div class="max-w-content mx-auto grid grid-cols-1 lg:grid-cols-2 gap-24 items-center">
+<div class="relative group">
+<div class="aspect-[16/10] bg-white rounded-[2.5rem] shadow-2xl border border-outline-variant/20 overflow-hidden relative z-10">
+<img alt="Dashboard interface" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCJtEx8Pv8mE6GhvfONWVBfyx-4gy092h_VUBk3Dd6vBPQqab78JFuJiHjGrDFyC0x4U4pqHW7EJP0h1j-Sd53HDXXzOHa4qd5Nxm2REEHdg4cfYz88hT9XHwr0_h_Sw2dszB6qX78INb8GsqgsKC9Sw5xm35kD6kWeHP1fTYbsLNb1C72FJfeoXp52KJuyFxDvx6-lQTxjRTIMrdqY79NJPh5C_wiMBTciI92aY6OBK6ynJd5ecOHGreP02XQofFVtw-JNIJtWbEI"/>
+</div>
+<div class="absolute -bottom-12 -left-12 w-48 h-48 bg-on-tertiary-container/10 rounded-full blur-3xl -z-0"></div>
+<div class="absolute -top-12 -right-12 w-32 h-32 bg-primary/10 rounded-full blur-2xl -z-0"></div>
+</div>
+<div class="space-y-8">
+<span class="text-xs font-bold text-on-tertiary-container tracking-[0.2em] uppercase">Dijital Deneyim</span>
+<h2 class="text-5xl font-extrabold font-headline leading-tight text-primary">Dashboard'un <br/>Ötesine Geçin</h2>
+<p class="text-lg text-secondary font-medium leading-relaxed">
+                        Karmaşık tablolar yerine, anlamlı içgörüler sunan minimalist bir arayüz. Her detay finansal huzurunuz için tasarlandı.
+                    </p>
+<ul class="space-y-5">
+<li class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-tertiary-container text-2xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-semibold text-primary text-lg">Gerçek zamanlı bütçe takibi</span>
+</li>
+<li class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-tertiary-container text-2xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-semibold text-primary text-lg">Akıllı harcama uyarıları</span>
+</li>
+<li class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-tertiary-container text-2xl" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+<span class="font-semibold text-primary text-lg">Tek tıkla muhasebe entegrasyonu</span>
+</li>
+</ul>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="py-24 px-6">
+<div class="max-w-content mx-auto bg-primary rounded-[3.5rem] p-16 md:p-24 relative overflow-hidden text-center shadow-2xl">
+<div class="relative z-10 space-y-10">
+<h2 class="text-4xl md:text-6xl font-extrabold font-headline text-white leading-tight">Finansal Mimarinizi <br/>Bugün İnşa Edin</h2>
+<p class="text-xl text-primary-fixed-dim max-w-2xl mx-auto font-medium opacity-90 leading-relaxed">
+                        Ücretsiz başlayın ve ekibinizin harcamalarını profesyonel bir dijital banka hassasiyetiyle yönetin.
+                    </p>
+<div class="flex flex-wrap justify-center gap-6 pt-4">
+<button class="px-12 py-5 bg-tertiary-fixed text-tertiary font-black rounded-2xl shadow-xl hover:scale-105 active:scale-95 transition-all">
+                            Ücretsiz Deneyin
+                        </button>
+<button class="px-12 py-5 bg-white/10 backdrop-blur-md text-white border border-white/20 font-bold rounded-2xl hover:bg-white/20 transition-all">
+                            Satışla Görüşün
+                        </button>
+</div>
+</div>
+<!-- Abstract BG Effects -->
+<div class="absolute top-0 right-0 w-full h-full opacity-20 pointer-events-none">
+<div class="absolute -top-1/2 -right-1/4 w-[800px] h-[800px] bg-white rounded-full blur-[200px]"></div>
+<div class="absolute -bottom-1/2 -left-1/4 w-[600px] h-[600px] bg-tertiary-fixed-dim rounded-full blur-[150px]"></div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-white border-t border-surface-container-high py-16 px-6">
+<div class="max-w-content mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
+<div class="flex flex-col items-center md:items-start gap-4 text-center md:text-left">
+<div class="font-bold text-primary text-2xl font-headline tracking-tight">Hesap Kitap</div>
+<p class="text-[11px] font-medium text-secondary uppercase tracking-[0.15em]">© 2024 Hesap Kitap. Automated Financial Architecture.</p>
+</div>
+<div class="flex flex-wrap justify-center gap-x-10 gap-y-4">
+<a class="text-xs font-semibold text-secondary hover:text-primary uppercase tracking-widest transition-colors" href="#">Privacy Policy</a>
+<a class="text-xs font-semibold text-secondary hover:text-primary uppercase tracking-widest transition-colors" href="#">Terms of Service</a>
+<a class="text-xs font-semibold text-secondary hover:text-primary uppercase tracking-widest transition-colors" href="#">API Documentation</a>
+<a class="text-xs font-semibold text-secondary hover:text-primary uppercase tracking-widest transition-colors" href="#">Support</a>
+</div>
+</div>
+</footer>
+</body></html>
